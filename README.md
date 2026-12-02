@@ -13,8 +13,8 @@ An official Swiss Government project made by the [Federal Office of Information 
 as part of the electronic identity (e-ID) project.
 
 This project contains a DID resolver which allows to resolve the following DID methods:
-- [did:tdw](https://identity.foundation/didwebvh/v0.3/#create-register)
-- [did:webvh](https://identity.foundation/didwebvh/v1.0/#create-register)
+- [DID Web + Verifiable History (`did:webvh`) - v1.0](https://identity.foundation/didwebvh/v1.0/) (default)
+- [Trust DID Web (`did:tdw`) - v0.3](https://identity.foundation/didwebvh/v0.3/) (deprecated)
 
 ## Table of contents
 
@@ -30,11 +30,11 @@ This project contains a DID resolver which allows to resolve the following DID m
 
 ## Overview
 
-This repository is part of the ecosystem developed for the future official Swiss e-ID.
-The goal of this repository is to engage with the community and collaborate on developing the Swiss ecosystem for e-ID and other credentials.
+This repository is part of the [swiyu ecosystem](https://swiyu.admin.ch/de/oekosystem) developed for the future official Swiss E-ID.
+The goal of this repository is to engage with the community and collaborate on developing the Swiss ecosystem for E-ID and other credentials.
 We warmly encourage you to engage with us by creating an issue in the repository.
 
-For more information about the project please visit the [introduction for the Sandbox](https://www.eid.admin.ch/en/sandbox-e) or the [Open Source Community](https://github.com/swiyu-admin-ch/community) repository.
+For more information about the project please refer to [the technical documentation](https://swiyu-admin-ch.github.io/). There you find an overview of all components, specifications, and standards of the swiyu Trust Infrastructure. You can find further community-related content in the [Open Source Community](https://github.com/swiyu-admin-ch/community) repository.
 
 ## Using the library
 
