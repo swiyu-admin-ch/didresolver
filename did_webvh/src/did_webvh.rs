@@ -392,6 +392,10 @@ impl WebVerifiableHistoryDidLog {
 
             // for 2nd entry onwards specific validations
             if let Some(prev_doc) = prev_did_doc.as_ref() {
+                if matches!(params.deactivated, Some(true)) {
+                    return Err(DidResolverError::InvalidDidDocument("The DID log is already deactivated. Therefore no additional DID log entries are allowed.".to_owned()));
+                }
+
                 params.merge_from(&entry.parameters)?;
                 params.validate()?;
 
@@ -418,7 +422,7 @@ impl WebVerifiableHistoryDidLog {
                     // Check that DID Document ID stayed the same
                 } else if entry.did_doc.get_id() != prev_doc.get_id() {
                     return Err(DidResolverError::InvalidDidDocument(
-                        "ID of DID Document may only change when portable is active.".into(),
+                        "'id' of DID document may only change when portable is active.".into(),
                     ));
                 }
             }
@@ -581,6 +585,12 @@ impl WebVerifiableHistory {
         if did_webvh != did_doc_valid.get_id() {
             return Err(DidResolverError::InvalidDidDocument(
                 "id in did document doesn't match did".into(),
+            ));
+        }
+
+        if did_log_obj.did_method_parameters.is_deactivated() {
+            return Err(DidResolverError::InvalidDidDocument(
+                "Document has been deactivated.".into(),
             ));
         }
 

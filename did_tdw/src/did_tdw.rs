@@ -975,6 +975,12 @@ impl TrustDidWeb {
             ));
         }
 
+        if did_log_obj.did_method_parameters.is_deactivated() {
+            return Err(DidResolverError::InvalidDidDocument(
+                "Document has been deactivated.".into(),
+            ));
+        }
+
         Ok(Self {
             did: did_tdw,
             did_log: did_log_obj.to_string(), // the type implements std::fmt::Display trait
