@@ -709,7 +709,10 @@ mod tests {
         assert!(resolve_all_res.is_err());
         let err = resolve_all_res.unwrap_err(); // panic-safe unwrap call (see the previous line)
         assert_eq!(err.kind(), kind);
-        assert!(err.to_string().contains("versionId"), "ERROR: {:?}", err);
+        assert!(
+            err.to_string().contains("Entry must have version index '")
+            || err.to_string().contains("(`versionId`) must be in a sequence of positive consecutive integers.")
+            , "ERROR: {:?}", err);
     }
 
     #[rstest]

@@ -351,15 +351,9 @@ impl WebVerifiableHistoryDidLog {
         for (entry, index) in entries.zip(1..) {
             // validate version index
             if entry.version.index != index {
-                // +1 because logs start at index 1 not 0
-                return Err(DidResolverError::InvalidDidLog(if index == 1 {
-                    "Invalid did log. First entry must start with versionId 1".to_owned()
-                } else {
-                    format!(
-                        "Invalid did log, entry {} has versionId {}, entry number must match versionId.",
-                        index, entry.version.index,
-                    )
-                }));
+                return Err(DidResolverError::InvalidDidLog(
+                        format!("Entry must have version index '{index}', but has '{}' instead.", entry.version.index)
+                ));
             }
 
             // Verify the entryHash

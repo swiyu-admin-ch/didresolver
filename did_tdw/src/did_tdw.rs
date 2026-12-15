@@ -573,10 +573,11 @@ impl TrustDidWebDidLog {
             match previous_entry.to_owned() {
                 Some(prev) => {
                     // Check if version has incremented
-                    if entry.version_index != prev.version_index + 1 {
-                        return Err(DidResolverError::InvalidDataIntegrityProof(format!(
-                            "Invalid did log for version {}. Version id has to be incremented",
-                            entry.version_index
+                    if entry.version_index <= 0 || entry.version_index - 1 != prev.version_index {
+                        return Err(DidResolverError::InvalidDidLog(format!(
+                            "Entry must have version index '{}', but has '{}' instead.",
+                            prev.version_index + 1,
+                            entry.version_index,
                         )));
                     }
                     // Verify data integrity proof
@@ -596,9 +597,10 @@ impl TrustDidWebDidLog {
                     // First / genesis entry in did log
                     let genesis_entry = entry;
                     if genesis_entry.version_index != 1 {
-                        return Err(DidResolverError::InvalidDataIntegrityProof(
-                            "Invalid did log. First entry has to have version id 1".to_owned(),
-                        ));
+                        return Err(DidResolverError::InvalidDidLog(format!(
+                            "Entry must have version index '1', but has '{}' instead.",
+                            entry.version_index,
+                        )));
                     }
 
                     // Verify data integrity proof
