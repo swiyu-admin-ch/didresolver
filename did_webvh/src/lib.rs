@@ -382,12 +382,17 @@ mod test {
         "did:webvh:QmaNSqLbWeLSVnWhgwahRp9UYN5zuPUaCWBYsyiKCuCKiQ:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:a372d4a2-b073-4b12-aeaa-a3b02f2de9a6",
         "`versionTime` must be greater than the `versionTime` of the previous entry.",
     )]
+    #[case( // Has invalid verification method in proof
+        include_str!("../test_data/generated_by_didtoolbox_java/unhappy_path/invalid_verification_method_for_proof.jsonl"),
+        "did:webvh:Qmey4wiY6dqiJSzJruRaEdA1ZjaL6WkP6aqSWkYTCiZvvP:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
+        r#""authentication" is not one of "assertionMethod""#,
+    )]
     fn test_read_invalid_did_webvh(
         #[case] did_log: &str,
         #[case] did_url: &str,
         #[case] error_message: String,
     ) {
-        // Read the newly did doc
+        // Read the did doc
         let Err(error) = WebVerifiableHistory::resolve(did_url.into(), did_log.into()) else {
             panic!(
                 "Expected resolving of did {} to fail, but it worked.",

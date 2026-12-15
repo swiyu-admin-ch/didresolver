@@ -399,11 +399,7 @@
           "proofPurpose": {
             "$comment": "As specified by https://www.w3.org/TR/vc-data-integrity/#proof-purposes",
             "enum": [
-              "authentication",
-              "assertionMethod",
-              "keyAgreement",
-              "capabilityDelegation",
-              "capabilityInvocation"
+              "assertionMethod"
             ]
           },
           "proofValue": {
