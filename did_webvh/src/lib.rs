@@ -257,13 +257,6 @@ mod test {
         "test_data/generated_by_didtoolbox_java/key_prerotation.jsonl",
         "did:webvh:QmT7NSSW37EWkXnhiYCzdUSZJ27af6RuJtgkYsX5nhtmjt:example.com"
     )]
-    /* Test case not supported since it sets watchers to null, which causes problem with hash
-    * generation
-    #[case(
-        "test_data/third_party_test_vectors/pre-1_0-spec.jsonl",
-        "did:webvh:QmRcxocrbu6F6nDAiWeFBJXHjqgif3NPnuZyHDzxtEpvjx:example.example"
-    )]
-    */
     #[case(
         "test_data/generated_by_didtoolbox_java/single_update_key.jsonl",
         "did:webvh:QmQqco6RKGLje7JdQpwsPsM5qyuVou9NmiHTs5S3dqu78a:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085"
@@ -282,7 +275,7 @@ mod test {
     )]
     #[case(
         "test_data/generated_by_didtoolbox_java/legacy/did-1.8.0.jsonl",
-        "did:webvh:QmT4kPBFsHpJKvvvxgFUYxnSGPMeaQy1HWwyXMHj8NjLuy:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085"
+        "did:webvh:QmPRik9GioF9zrVTF82UCqgcukXCXMo1o9nnPoGZ1TfCNC:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:86cf5e74-f378-4685-8ace-52b5ec121bed"
     )]
     #[case(
         "test_data/generated_by_didtoolbox_java/legacy/did-1.9.0.jsonl",
@@ -310,7 +303,7 @@ mod test {
     )]
     #[case(
         "test_data/generated_by_didtoolbox_java/v400_did.jsonl",
-        "did:webvh:QmT4kPBFsHpJKvvvxgFUYxnSGPMeaQy1HWwyXMHj8NjLuy:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085"
+        "did:webvh:QmeA7hNfbEJDi9htMh6c5nzNGH22TpLKa8c74UjCzBkXjk:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:a372d4a2-b073-4b12-aeaa-a3b02f2de9a6"
     )]
     #[case(
         "test_data/manually_created/log_with_profile_version.jsonl",
@@ -383,6 +376,11 @@ mod test {
         include_str!("../test_data/manually_created/eddsa25519_alg_eddsa.jsonl"),
         "did:webvh:Qmey4wiY6dqiJSzJruRaEdA1ZjaL6WkP6aqSWkYTCiZvvP:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
         "the supplied JSON instance is not a valid DID log",
+    )]
+    #[case( // Update time must be larger than previous entry
+        include_str!("../test_data/manually_created/same_update_time.jsonl"),
+        "did:webvh:QmaNSqLbWeLSVnWhgwahRp9UYN5zuPUaCWBYsyiKCuCKiQ:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:a372d4a2-b073-4b12-aeaa-a3b02f2de9a6",
+        "`versionTime` must be greater than the `versionTime` of the previous entry.",
     )]
     fn test_read_invalid_did_webvh(
         #[case] did_log: &str,

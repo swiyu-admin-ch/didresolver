@@ -366,7 +366,7 @@ impl WebVerifiableHistoryDidLog {
             entry.verify_version_id_integrity(prev_version_id.as_str())?;
 
             // validate version time
-            if entry.version_time.lt(&prev_version_time) {
+            if entry.version_time <= prev_version_time {
                 return Err(DidResolverError::InvalidDidLog(
                     "`versionTime` must be greater than the `versionTime` of the previous entry."
                         .to_owned(),

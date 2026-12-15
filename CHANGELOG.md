@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 ### Fixed
+- Fixed version time check to enforce time increase between log entries `(#1519)`
 
 ### Changed
 - Calling resolve on Webvh / TDW specific classes fails for deactivated logs with the same message as the did wrapper `(#1519)`

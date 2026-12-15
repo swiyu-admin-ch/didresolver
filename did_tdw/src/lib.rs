@@ -336,7 +336,7 @@ mod test {
     )]
     #[case(
         "test_data/generated_by_didtoolbox_java/v400_did.jsonl",
-        "did:tdw:QmPsui8ffosRTxUBP8vJoejauqEUGvhmWe77BNo1StgLk7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085"
+        "did:tdw:QmeCd6f7mHmN7qNsXWna6w7Lwc1jEedy8sUwB3xbBkMpTA:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:8637cd0a-f804-4e05-bc7e-829dcc227f95"
     )]
     #[case(
         "test_data/eddsa25519_tdw.jsonl",

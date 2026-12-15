@@ -412,7 +412,7 @@ impl TryFrom<String> for TrustDidWebDidLog {
                         return Err(DidResolverError::DeserializationFailed(format!("`versionTime` '{version_time}' must be before the current datetime '{now}'.")));
                     }
 
-                    if prev_entry.is_some() && version_time.lt(&prev_entry.to_owned().unwrap().version_time) {
+                    if prev_entry.is_some() && version_time <= prev_entry.to_owned().unwrap().version_time {
                         return Err(DidResolverError::DeserializationFailed("`versionTime` must be greater then the `versionTime` of the previous entry.".to_owned()));
                     }
 
@@ -1099,7 +1099,7 @@ mod test {
     )]
     #[case(
         "test_data/generated_by_didtoolbox_java/unhappy_path/key_prerotation_did.jsonl",
-        "did:tdw:QmTYqaiEn5VpKeYsTNYELGUUhhLBtNheqhCdvrN2TxmTKe:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
+        "did:tdw:QmaZyFuzKXqidZ3uF7bqYVobYuBqVSJzrXY5otccUoC9xy:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:8637cd0a-f804-4e05-bc7e-829dcc227f95",
         DidResolverErrorKind::InvalidDidParameter,
         "Prerotation is not supported"
     )]
@@ -1116,6 +1116,7 @@ mod test {
 
         assert!(tdw.is_err());
         let err = tdw.err();
+        dbg!(&err);
         assert!(err.is_some());
         let err = err.unwrap();
         assert_eq!(err.kind(), error_kind);

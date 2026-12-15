@@ -30,7 +30,7 @@ pub fn criterion_benchmark_did_webvh(c: &mut Criterion) {
             b.iter(|| {
                 let did_log_raw_filepath = format!("test_data/generated_by_didtoolbox_java/v{:03}_did.jsonl", i);
                 let did_url =
-                    "did:webvh:QmT4kPBFsHpJKvvvxgFUYxnSGPMeaQy1HWwyXMHj8NjLuy:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085";
+                    "did:webvh:QmeA7hNfbEJDi9htMh6c5nzNGH22TpLKa8c74UjCzBkXjk:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:a372d4a2-b073-4b12-aeaa-a3b02f2de9a6";
 
                 let did_log_raw = fs::read_to_string(Path::new(&did_log_raw_filepath)).unwrap();
 
