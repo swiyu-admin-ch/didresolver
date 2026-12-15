@@ -376,22 +376,28 @@ impl DataIntegrityProof {
         reason = "panic-safe indexing ensured directly in code"
     )]
     pub fn extract_update_key(&self) -> Result<String, DidSidekicksError> {
-        if self.verification_method.starts_with("did:key:") {
-            let hash_separated = self.verification_method.to_owned().replace("did:key:", "");
-            let update_key_split = hash_separated.split('#').collect::<Vec<&str>>();
-            if update_key_split.is_empty() {
-                return Err(InvalidDataIntegrityProof(
-                    "A proof's 'verificationMethod' must be #-delimited".to_owned(),
-                ));
-            }
-
-            Ok(update_key_split[0].to_owned())
-        } else {
-            Err(InvalidDataIntegrityProof(format!(
+        if !self.verification_method.starts_with("did:key:") {
+            return Err(InvalidDataIntegrityProof(format!(
                 "Unsupported proof's 'verificationMethod' (only 'did:key' is currently supported): {}",
                 self.verification_method
-            )))
+            )));
         }
+
+        let hash_separated = self.verification_method.to_owned().replace("did:key:", "");
+        let Some((a, b)) = hash_separated.split_once('#') else {
+            return Err(InvalidDataIntegrityProof(
+                "A proof's 'verificationMethod' must be #-delimited".to_owned(),
+            ));
+        };
+
+        if a != b {
+            return Err(InvalidDataIntegrityProof(
+                "A proof's 'verificationMethod' did key must have same url and fragment."
+                    .to_owned(),
+            ));
+        }
+
+        Ok(a.to_owned())
     }
 }
 
@@ -644,6 +650,7 @@ mod test {
     use crate::vc_data_integrity::{
         CryptoSuiteProofOptions, DataIntegrityProof, EddsaJcs2022Cryptosuite, VCDataIntegrity as _,
     };
+    use chrono::{DateTime, Utc};
     use rstest::rstest;
     use serde_json::json;
 
@@ -715,6 +722,36 @@ mod test {
             DidSidekicksErrorKind::InvalidIntegrityProof,
             error_string,
         )
+    }
+
+    #[rstest]
+    #[case( // Valid key
+        "did:key:z6Mkkb2zjSkaoe9SxoLj65sz3J8yqXjH8hW4Uzuihwy26gAD#z6Mkkb2zjSkaoe9SxoLj65sz3J8yqXjH8hW4Uzuihwy26gAD",
+        true
+    )]
+    #[case( // 2 keys mixed
+        "did:key:z6Mkr8CV7fn7Zh2WPmr9nwipC3196QH84RN5LhDdrmT8YS7p#z6Mkkb2zjSkaoe9SxoLj65sz3J8yqXjH8hW4Uzuihwy26gAD",
+        false
+    )]
+    #[case(
+        "did:key:z6MknkqibgrzcjW6RsyAbkkmw4ZDi6avNTi5t5rcV7S97CxK#somethingelse",
+        false
+    )]
+    fn test_extract_update_key(#[case] verification_method: &str, #[case] valid: bool) {
+        let proof = DataIntegrityProof {
+            proof_type: "".to_owned(),
+            crypto_suite: "".to_owned(),
+            crypto_suite_type: None,
+            created: Utc::now(),
+            verification_method: verification_method.to_owned(),
+            proof_purpose: "".to_owned(),
+            context: None,
+            challenge: None,
+            proof_value: "".to_owned(),
+        };
+
+        let res = proof.extract_update_key();
+        assert_eq!(valid, res.is_ok());
     }
 
     #[rstest]

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Calling resolve on Webvh / TDW specific classes fails for deactivated logs with the same message as the did wrapper `(#1519)`
 - Enforce proof purpose `assertionMethod` in vc data integrity proof for did:webvh `(#1519)`
+- Stricter did:key validation and Ed25519 DID:KEY parsing `(#1519)`
 
 ### Removed
 

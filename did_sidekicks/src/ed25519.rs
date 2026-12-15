@@ -149,6 +149,16 @@ impl MultiBaseConvertible for Ed25519SigningKey {
         }
 
         let mut signing_key: [u8; SECRET_KEY_LENGTH] = [0; SECRET_KEY_LENGTH];
+
+        // Verify prefix
+        if signing_key_buff[0] != 0x80
+            || signing_key_buff[1] != 0x26
+        {
+            dbg!(signing_key_buff[0]);
+            dbg!(signing_key_buff[1]);
+            return Err(MultibaseConversionFailed("Expected multibase key data to have prefix 0x80 0x26".to_owned()));
+        }
+
         signing_key.copy_from_slice(&signing_key_buff[2..]); // get rid of the multibase header
 
         Ok(Self {
@@ -316,6 +326,15 @@ impl MultiBaseConvertible for Ed25519VerifyingKey {
         }
 
         let mut verifying_key: [u8; PUBLIC_KEY_LENGTH] = [0; PUBLIC_KEY_LENGTH];
+        
+        // Verify prefix
+        if verifying_key_buff[0] != 0xed 
+            || verifying_key_buff[1] != 0x01 
+        {
+            return Err(MultibaseConversionFailed("Expected multibase key data to have prefix 0xed 0x01".to_owned()));
+        }
+
+        // https://github.com/cryptidtech/provenance-specifications/blob/main/specifications/multi-key.md
         verifying_key.copy_from_slice(&verifying_key_buff[2..]); // get rid of the multibase header
 
         VerifyingKey::from_bytes(&verifying_key).map_or_else(
@@ -671,6 +690,17 @@ mod tests {
             Ed25519Signature::from_multibase("z2HnFSSPPBzR36zdDgK8PbEHeXbR56YF24jwMpt3R1eHXQzJDMWS93FCzpvJpwTWd3GAVFuUfjoJdcnTMuVor51aX")
             .unwrap().to_multibase(),
         );
+    }
+
+
+    #[rstest]
+    #[case("z67rpwLCuS5DGA8KGZXKsVQ7dnPb9goRLoKfgGbLfQg9WoLUgNY77E2jT11fem3coV9nAkguBACzrU1iyZM4B8roQ")]
+    #[case("z167rpwLCuS5DGA8KGZXKsVQ7dnPb9goRLoKfgGbLfQg9WoLUgNY77E2jT11fem3coV9nAkguBACzrU1iyZM4B8roQ")]
+    #[case("z6MkoifLcS5CxYV7z4yzLxU5WhgkQjjiGMWDtaU18A1tAKE")] // too short
+    #[case("z6MkoifLcS5CxYV7z4yzLxU5WhgkQjjiGMWDtaU18A1tAKEmm")] // too long
+    fn test_ed25519_from_invalidmultibase(#[case] key: &str) {
+        let res = Ed25519VerifyingKey::from_multibase(key);
+        assert!(res.is_err());
     }
 
     #[rstest]
