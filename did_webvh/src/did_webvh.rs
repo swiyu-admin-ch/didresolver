@@ -13,11 +13,7 @@ use crate::{
 };
 use chrono::{DateTime, Utc};
 use did_sidekicks::{
-    did_doc::DidDoc,
-    did_jsonschema::{DidLogEntryJsonSchema, DidLogEntryValidator},
-    did_method_parameters::DidMethodParameter,
-    did_resolver::DidResolver,
-    errors::DidResolverError,
+    custom_jsonschema_keywords::VERSION_TIME_TOLERANCE, did_doc::DidDoc, did_jsonschema::{DidLogEntryJsonSchema, DidLogEntryValidator}, did_method_parameters::DidMethodParameter, did_resolver::DidResolver, errors::DidResolverError,
 };
 use method_parameters::{WebVerifiableHistoryDidMethodParameters, hash_update_key};
 use regex::Regex;
@@ -344,16 +340,17 @@ impl WebVerifiableHistoryDidLog {
         let mut update_keys = params.update_keys.clone().unwrap_or(Vec::new());
         let mut next_key_hashes: Vec<String> = Vec::new();
         let mut prev_version_time = DateTime::<Utc>::MIN_UTC;
-        let now = Utc::now();
+        let now = Utc::now() + VERSION_TIME_TOLERANCE;
 
         // Validation for all entries
         let mut prev_did_doc: Option<DidDoc> = None;
         for (entry, index) in entries.zip(1..) {
             // validate version index
             if entry.version.index != index {
-                return Err(DidResolverError::InvalidDidLog(
-                        format!("Entry must have version index '{index}', but has '{}' instead.", entry.version.index)
-                ));
+                return Err(DidResolverError::InvalidDidLog(format!(
+                    "Entry must have version index '{index}', but has '{}' instead.",
+                    entry.version.index
+                )));
             }
 
             // Verify the entryHash

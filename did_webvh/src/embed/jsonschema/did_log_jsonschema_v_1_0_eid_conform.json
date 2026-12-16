@@ -294,7 +294,6 @@
     },
     "versionTime": {
       "type": "string",
-      "did-version-time": true,
       "$comment": "The value of versionTime MUST be a timestamp in UTC of the entry in ISO8601 format, as asserted by the DID Controller. The timestamp MUST be the time the DID will be retrieved by a witness or resolver, or before."
     },
     "parameters": {

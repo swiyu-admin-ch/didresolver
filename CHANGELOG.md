@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Next
 
 ### Added
+- Added small tolerance for versionTime of DID logs to be at most 1 minute in the future `(#1519)`
 
 ### Fixed
 - Fixed version time check to enforce time increase between log entries `(#1519)`
