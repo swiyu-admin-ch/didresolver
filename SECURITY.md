@@ -5,7 +5,7 @@
 
 | Version                     | Supported |
 |-----------------------------|-----------|
-| Latest tagged release 2.10.x | ✅       |
+| Latest tagged release 2.11.x | ✅       |
 
 
 DID:TDWs is deprecated and should no longer be used. 

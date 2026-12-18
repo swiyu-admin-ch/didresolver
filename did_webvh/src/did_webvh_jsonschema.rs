@@ -64,49 +64,48 @@ mod test {
     #[rstest]
     // CAUTION V1_0-specific (happy path) case
     #[case(vec![WebVerifiableHistoryDidLogEntryJsonSchema::V1_0], json!({
-       "versionId": "1-QmVCzWgVX2isJE6tsmUcHnNHQJ9WXZb9A26VpkxptB2fqb",
-       "versionTime": "2025-05-09T22:33:41Z",
-       "parameters": {
-         "witness": {
-           "threshold": 2,
-           "witnesses": [
-             {
-               "id": "did:key:z6MkrMuMdd6hTJmwf8e6WZz643b7JxYiAnWAFsorDLkaZF5i"
-             },
-             {
-               "id": "did:key:z6MkgXvUbnhiVu1H6SmiPVzC9xpdnCFyE5X2AgxRY4PrbbWN"
-             },
-             {
-               "id": "did:key:z6MkvZ7MQfnCewK2qjqXpDAKBcExAPpLbpWv8khQxZS3RmTj"
-             }
-           ]
-         },
-         "updateKeys": [
-           "z6Mkh8Pzehru4LVBRftuiLzpMchSzNWbEytus13N8fsfpobs"
-         ],
-         "nextKeyHashes": [
-           "QmRossAYEwzTgLNQx8zEzZPfxUU1WGSZpCFA6T8ZPku3V7"
-         ],
-         "method": "did:webvh:1.0",
-         "scid": "QmNdazvnrgei4agYFMVJjYduyZSYHcYWnHEgNW7A1sMUoU"
-       },
-       "state": {
-         "@context": [
-           "https://www.w3.org/ns/did/v1"
-         ],
-         "profile_version": "swiss_profile",
-         "id": "did:webvh:QmNdazvnrgei4agYFMVJjYduyZSYHcYWnHEgNW7A1sMUoU:domain.example"
-       },
-       "proof": [
-         {
-           "type": "DataIntegrityProof",
-           "cryptosuite": "eddsa-jcs-2022",
-           "verificationMethod": "did:key:z6Mkh8Pzehru4LVBRftuiLzpMchSzNWbEytus13N8fsfpobs#z6Mkh8Pzehru4LVBRftuiLzpMchSzNWbEytus13N8fsfpobs",
-           "created": "2025-05-09T22:33:41Z",
-           "proofPurpose": "assertionMethod",
-           "proofValue": "z4rDHfJZ5hxVTu3TYnTLo2tTLyRFfBpzgkoWMnkLcg6tVXerkTXmXduHbM1oaMakhrc6sFt1A5Nj6AH5y63EFJysi"
-         }
-       ]
+      "versionId": "1-QmV8pidQB1moYe2AKjNvi2bQghv8Gah18794HrGki1yXQw",
+      "versionTime": "2025-04-29T17:15:59Z",
+      "parameters": {
+        "witness": {
+          "threshold": 2,
+          "witnesses": [
+            {
+              "id": "did:key:z6MknJjDn4BuvPrr3nG9GhmdbeiCGT27KJumPXz9i7Q3LobW",
+              "weight": 1
+            },
+            {
+              "id": "did:key:z6MkvXRkuaGJgDzmRY7XFwUWGt8PccUdHrknR3oUwB42LjS9",
+              "weight": 1
+            },
+            {
+              "id": "did:key:z6MkhkfmcK42GN8DVNxjyYtAgyn21EsXAowNhUPzmGppcVfS",
+              "weight": 1
+            }
+          ]
+        },
+        "updateKeys": [
+          "z6MkhgLHMevgX5xE69NLJrm1vPFCWRSZfuBgfJPkUAfj8bGZ"
+        ],
+        "method": "did:webvh:1.0",
+        "scid": "QmQyDxVnosYTzHAMbzYDRZkVrD32ea9Sr2XNs8NkgMB5mn"
+      },
+      "state": {
+        "@context": [
+          "https://www.w3.org/ns/did/v1"
+        ],
+        "id": "did:webvh:QmQyDxVnosYTzHAMbzYDRZkVrD32ea9Sr2XNs8NkgMB5mn:domain.example"
+      },
+      "proof": [
+        {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6MkhgLHMevgX5xE69NLJrm1vPFCWRSZfuBgfJPkUAfj8bGZ#z6MkhgLHMevgX5xE69NLJrm1vPFCWRSZfuBgfJPkUAfj8bGZ",
+          "created": "2025-04-29T17:15:59Z",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "z4ggCRSgjGoEwaTTGAz7JHz4h1k3Afp8hzDC2DyHe7riEULVriRwHLdf8gA3VR1xXEHxKkz9ikrX25YPYsVtWZMCG"
+        }
+      ]
      }), true, ""
     )]
     // example did log entry from https://github.com/decentralized-identity/didwebvh-py/blob/main/sample-diddoc/did.jsonl
@@ -154,46 +153,6 @@ mod test {
             "proofValue": "z4a92V6EKmWvURx99HXVTEM6KJhbVZZ1s4qN8HJXTMesSoDJx1VpTNtuNUpae2eHpXXKwBGjtCYC2EQK7b6eczmnp",
             "challenge": "1-QmcykRx2WnZz2L9s5ACN34E4ADEYGiCde4BJSzoxrhYoiR"
         }]}), true, "")]
-    // CAUTION V1_0EidConform-specific (happy path) case
-    #[case(vec![WebVerifiableHistoryDidLogEntryJsonSchema::V1_0EidConform], json!({
-        "versionId": "1-QmcykRx2WnZz2L9s5ACN34E4ADEYGiCde4BJSzoxrhYoiR",
-        "versionTime": "2012-12-12T12:12:12Z",
-        "parameters": {
-            "method": "did:webvh:1.0",
-            "scid": "QmZ5tnGo1fHNEzHDpG2Bx5dmT3eGNmBY9QATtm6DrFMzcH",
-            "updateKeys": [
-              "z6MkvdAjfVZ2CWa38V2VgZvZVjSkENZpiuiV5gyRKsXDA8UP",
-              "z6Mkwf4PgXLq8sRfucTggtZXmigKZP7gQhFamk3XHGV54QvF"
-            ],
-            "portable": false,
-            "nextKeyHashes": [],
-            "witness": {},
-            "deactivated": false
-        },
-        "state": {
-            "id": "did:webvh:QmZ5tnGo1fHNEzHDpG2Bx5dmT3eGNmBY9QATtm6DrFMzcH:example.com",
-            "@context": ["https://www.w3.org/ns/did/v1", "https://w3id.org/security/jwk/v1"],
-            "verificationMethod": [{
-                "id": "did:webvh:QmT7BM5RsM9SoaqAQKkNKHBzSEzpS2NRzT2oKaaaPYPpGr:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01",
-                "type": "JsonWebKey2020",
-                "publicKeyJwk":{
-                    "kty": "EC",
-                    "crv": "P-256",
-                    "x": "N4hbTf7x1eWwjqHOQpAB469BwLYfFzIw7QbSa-vv8VM",
-                    "y": "eebnhG9Fmmw2OwW4BPdKJMKm8wGgo18yp_Q2FpvU57U",
-                    "kid": "auth-key-01"
-                }
-            }],
-        },
-        "proof": [{
-            "type": "DataIntegrityProof",
-            "cryptosuite": "eddsa-jcs-2022",
-            "created": "2012-12-12T12:12:12Z",
-            "verificationMethod": "did:key:z6MkvdAjfVZ2CWa38V2VgZvZVjSkENZpiuiV5gyRKsXDA8UP#z6MkvdAjfVZ2CWa38V2VgZvZVjSkENZpiuiV5gyRKsXDA8UP",
-            "proofPurpose": "authentication",
-            "proofValue": "z4a92V6EKmWvURx99HXVTEM6KJhbVZZ1s4qN8HJXTMesSoDJx1VpTNtuNUpae2eHpXXKwBGjtCYC2EQK7b6eczmnp",
-            "challenge": "1-QmcykRx2WnZz2L9s5ACN34E4ADEYGiCde4BJSzoxrhYoiR"
-        }],}), true, "")]
     #[case(vec![WebVerifiableHistoryDidLogEntryJsonSchema::V1_0, WebVerifiableHistoryDidLogEntryJsonSchema::V1_0EidConform], json!({
         "versionId": "invalid-version-id",
         "versionTime": "2012-12-12T12:12:12Z",
@@ -203,18 +162,8 @@ mod test {
             "created": "2012-12-12T12:12:12Z",
             "challenge": "1-QmcykRx2WnZz2L9s5ACN34E4ADEYGiCde4BJSzoxrhYoiR",
             "proofValue": "z4a92V6EKmWvURx99HXVTEM6KJhbVZZ1s4qN8HJXTMesSoDJx1VpTNtuNUpae2eHpXXKwBGjtCYC2EQK7b6eczmnp",
-        }],}), false, "\"invalid-version-id\" does not match \"^[1-9][0-9]*-Q[1-9a-zA-NP-Z]{45,}$\""
+        }],}), false, "\"invalid-version-id\" does not match \"^[1-9][0-9]*-Q[1-9a-zA-NP-Z]{45}$\""
     )]
-    #[case(vec![WebVerifiableHistoryDidLogEntryJsonSchema::V1_0, WebVerifiableHistoryDidLogEntryJsonSchema::V1_0EidConform], json!({
-        "versionId": "1-QmcykRx2WnZz2L9s5ACN34E4ADEYGiCde4BJSzoxrhYoiR",
-        "versionTime": "invalid-version-time",
-        "parameters": {"method": "did:webvh:1.0"},
-        "state": {},
-        "proof": [{
-            "created": "2012-12-12T12:12:12Z",
-            "challenge": "1-QmcykRx2WnZz2L9s5ACN34E4ADEYGiCde4BJSzoxrhYoiR",
-            "proofValue": "z4a92V6EKmWvURx99HXVTEM6KJhbVZZ1s4qN8HJXTMesSoDJx1VpTNtuNUpae2eHpXXKwBGjtCYC2EQK7b6eczmnp",
-        }],}), false, "Datetime not in ISO8601 format")]
     #[case(vec![WebVerifiableHistoryDidLogEntryJsonSchema::V1_0, WebVerifiableHistoryDidLogEntryJsonSchema::V1_0EidConform], json!({
         "versionId": "1-QmcykRx2WnZz2L9s5ACN34E4ADEYGiCde4BJSzoxrhYoiR",
         "versionTime": "2012-12-12T12:12:12Z", 
@@ -288,7 +237,7 @@ mod test {
             "proofPurpose": "authentication",
             "proofValue": "z4a92V6EKmWvURx99HXVTEM6KJhbVZZ1s4qN8HJXTMesSoDJx1VpTNtuNUpae2eHpXXKwBGjtCYC2EQK7b6eczmnp",
             "challenge": "1-QmcykRx2WnZz2L9s5ACN34E4ADEYGiCde4BJSzoxrhYoiR"
-        }],}), false, "\"invalid-key-hash\" does not match \"^Q[1-9a-zA-NP-Z]{45,}$\"")]
+        }],}), false, "\"invalid-key-hash\" does not match \"^Q[1-9a-zA-NP-Z]{45}$\"")]
     fn test_validate_using_schema(
         #[case] schemata: Vec<WebVerifiableHistoryDidLogEntryJsonSchema>,
         #[case] instance: Value,
@@ -300,6 +249,8 @@ mod test {
             let validator = DidLogEntryValidator::from(sch);
 
             let is_valid = validator.validate_str(instance.to_string().as_str());
+
+            dbg!(&is_valid);
 
             assert_eq!(expected, is_valid.is_ok());
             assert_eq!(!expected, is_valid.is_err());

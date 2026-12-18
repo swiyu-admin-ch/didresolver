@@ -2,8 +2,7 @@
 
 //! Collection for DID specific models within a JSON.
 
-use chrono::{DateTime, Local};
-use core::cmp::Ordering;
+use chrono::{DateTime, Duration, Utc};
 use jsonschema::{Keyword, ValidationError, paths::Location};
 use serde_json::{Map, Value};
 
@@ -137,6 +136,10 @@ impl DidVersionTimeKeyword {
     }
 }
 
+/// Is a positive duration specifying by how much a DID log entry may be generated
+/// in the future to still be considired valid.
+pub static VERSION_TIME_TOLERANCE: Duration = Duration::seconds(60);
+
 impl<'a> Keyword<'a> for DidVersionTimeKeyword {
     /// Validate instance according to a custom specification i.e. a `versionTime` string representation qualifies as "valid" if:
     /// 1. is valid datetime in `ISO8601` format
@@ -145,27 +148,23 @@ impl<'a> Keyword<'a> for DidVersionTimeKeyword {
     #[expect(clippy::single_char_lifetime_names, reason = "for the sake of brevity")]
     #[expect(clippy::pattern_type_mismatch, reason = "..")]
     fn validate<'i>(&self, instance: &'i Value) -> Result<(), ValidationError<'i>> {
-        if let Value::String(dt) = instance {
-            // versionTime:
-            // 1. Valid datetime in ISO8601 format SPEC
-            // 2. datetime is before the current time
-
-            match DateTime::parse_from_rfc3339(dt) {
-                Ok(parsed_dt) => {
-                    let now = Local::now();
-                    if parsed_dt.ge(&now) {
-                        return Err(ValidationError::custom(format!(
-                            "`versionTime` '{parsed_dt}' must be before the current datetime '{now}'"
-                        )));
-                    }
-                    Ok(())
-                }
-                Err(_) => Err(ValidationError::custom("Datetime not in ISO8601 format")),
-            }
-        } else {
-            Err(ValidationError::custom(
+        let Value::String(dt) = instance else {
+            return Err(ValidationError::custom(
                 "Value must be a string representing some datetime in ISO8601 format",
-            ))
+            ));
+        };
+
+        // versionTime:
+        // 1. Valid datetime in ISO8601 format SPEC
+        match DateTime::parse_from_rfc3339(dt) {
+            Ok(parsed_dt) => {
+                let now = Utc::now() + VERSION_TIME_TOLERANCE;
+                if parsed_dt > now {
+                    return Err(ValidationError::custom(format!("`versionTime` '{parsed_dt}' must be before the current datetime '{now}'")))
+                }
+                Ok(())
+            },
+            Err(_) => Err(ValidationError::custom("Datetime not in ISO8601 format")),
         }
     }
 
@@ -173,12 +172,10 @@ impl<'a> Keyword<'a> for DidVersionTimeKeyword {
     ///
     /// A `versionTime` string representation qualifies as "valid" if:
     /// 1. is valid datetime in `ISO8601` format
-    /// 2. is (as datetime) before the current time
     #[inline]
     fn is_valid(&self, instance: &Value) -> bool {
         instance.as_str().is_some_and(|str| {
-            DateTime::parse_from_rfc3339(str)
-                .is_ok_and(|dt| dt.cmp(&Local::now().fixed_offset()) == Ordering::Less)
+            DateTime::parse_from_rfc3339(str).is_ok_and(|dt| dt <= Utc::now() + VERSION_TIME_TOLERANCE)
         })
     }
 }

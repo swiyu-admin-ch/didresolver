@@ -412,7 +412,7 @@ impl TryFrom<String> for TrustDidWebDidLog {
                         return Err(DidResolverError::DeserializationFailed(format!("`versionTime` '{version_time}' must be before the current datetime '{now}'.")));
                     }
 
-                    if prev_entry.is_some() && version_time.lt(&prev_entry.to_owned().unwrap().version_time) {
+                    if prev_entry.is_some() && version_time <= prev_entry.to_owned().unwrap().version_time {
                         return Err(DidResolverError::DeserializationFailed("`versionTime` must be greater then the `versionTime` of the previous entry.".to_owned()));
                     }
 
@@ -573,10 +573,11 @@ impl TrustDidWebDidLog {
             match previous_entry.to_owned() {
                 Some(prev) => {
                     // Check if version has incremented
-                    if entry.version_index != prev.version_index + 1 {
-                        return Err(DidResolverError::InvalidDataIntegrityProof(format!(
-                            "Invalid did log for version {}. Version id has to be incremented",
-                            entry.version_index
+                    if entry.version_index <= 0 || entry.version_index - 1 != prev.version_index {
+                        return Err(DidResolverError::InvalidDidLog(format!(
+                            "Entry must have version index '{}', but has '{}' instead.",
+                            prev.version_index + 1,
+                            entry.version_index,
                         )));
                     }
                     // Verify data integrity proof
@@ -596,9 +597,10 @@ impl TrustDidWebDidLog {
                     // First / genesis entry in did log
                     let genesis_entry = entry;
                     if genesis_entry.version_index != 1 {
-                        return Err(DidResolverError::InvalidDataIntegrityProof(
-                            "Invalid did log. First entry has to have version id 1".to_owned(),
-                        ));
+                        return Err(DidResolverError::InvalidDidLog(format!(
+                            "Entry must have version index '1', but has '{}' instead.",
+                            entry.version_index,
+                        )));
                     }
 
                     // Verify data integrity proof
@@ -975,6 +977,12 @@ impl TrustDidWeb {
             ));
         }
 
+        if did_log_obj.did_method_parameters.is_deactivated() {
+            return Err(DidResolverError::InvalidDidDocument(
+                "Document has been deactivated.".into(),
+            ));
+        }
+
         Ok(Self {
             did: did_tdw,
             did_log: did_log_obj.to_string(), // the type implements std::fmt::Display trait
@@ -1093,7 +1101,7 @@ mod test {
     )]
     #[case(
         "test_data/generated_by_didtoolbox_java/unhappy_path/key_prerotation_did.jsonl",
-        "did:tdw:QmTYqaiEn5VpKeYsTNYELGUUhhLBtNheqhCdvrN2TxmTKe:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
+        "did:tdw:QmaZyFuzKXqidZ3uF7bqYVobYuBqVSJzrXY5otccUoC9xy:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:8637cd0a-f804-4e05-bc7e-829dcc227f95",
         DidResolverErrorKind::InvalidDidParameter,
         "Prerotation is not supported"
     )]
@@ -1110,6 +1118,7 @@ mod test {
 
         assert!(tdw.is_err());
         let err = tdw.err();
+        dbg!(&err);
         assert!(err.is_some());
         let err = err.unwrap();
         assert_eq!(err.kind(), error_kind);

@@ -8,10 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Next
 
 ### Added
+- Added small tolerance for versionTime of DID logs to be at most 1 minute in the future `(#1519)`
 
 ### Fixed
+- Fixed version time check to enforce time increase between log entries `(#1519)`
+- Fixed DID document kid check circumvention through subdomains `(#1519)`
 
 ### Changed
+- Calling resolve on Webvh / TDW specific classes fails for deactivated logs with the same message as the did wrapper `(#1519)`
+- Enforce proof purpose `assertionMethod` in vc data integrity proof for did:webvh `(#1519)`
+- Stricter did:key validation and Ed25519 DID:KEY parsing `(#1519)`
+- Stricter SCID validation, enforcing exactly 46 characters (including prefix) `(#1519)`
 
 ### Removed
 

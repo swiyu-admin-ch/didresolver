@@ -13,11 +13,7 @@ use crate::{
 };
 use chrono::{DateTime, Utc};
 use did_sidekicks::{
-    did_doc::DidDoc,
-    did_jsonschema::{DidLogEntryJsonSchema, DidLogEntryValidator},
-    did_method_parameters::DidMethodParameter,
-    did_resolver::DidResolver,
-    errors::DidResolverError,
+    custom_jsonschema_keywords::VERSION_TIME_TOLERANCE, did_doc::DidDoc, did_jsonschema::{DidLogEntryJsonSchema, DidLogEntryValidator}, did_method_parameters::DidMethodParameter, did_resolver::DidResolver, errors::DidResolverError,
 };
 use method_parameters::{WebVerifiableHistoryDidMethodParameters, hash_update_key};
 use regex::Regex;
@@ -344,29 +340,24 @@ impl WebVerifiableHistoryDidLog {
         let mut update_keys = params.update_keys.clone().unwrap_or(Vec::new());
         let mut next_key_hashes: Vec<String> = Vec::new();
         let mut prev_version_time = DateTime::<Utc>::MIN_UTC;
-        let now = Utc::now();
+        let now = Utc::now() + VERSION_TIME_TOLERANCE;
 
         // Validation for all entries
         let mut prev_did_doc: Option<DidDoc> = None;
         for (entry, index) in entries.zip(1..) {
             // validate version index
             if entry.version.index != index {
-                // +1 because logs start at index 1 not 0
-                return Err(DidResolverError::InvalidDidLog(if index == 1 {
-                    "Invalid did log. First entry must start with versionId 1".to_owned()
-                } else {
-                    format!(
-                        "Invalid did log, entry {} has versionId {}, entry number must match versionId.",
-                        index, entry.version.index,
-                    )
-                }));
+                return Err(DidResolverError::InvalidDidLog(format!(
+                    "Entry must have version index '{index}', but has '{}' instead.",
+                    entry.version.index
+                )));
             }
 
             // Verify the entryHash
             entry.verify_version_id_integrity(prev_version_id.as_str())?;
 
             // validate version time
-            if entry.version_time.lt(&prev_version_time) {
+            if entry.version_time <= prev_version_time {
                 return Err(DidResolverError::InvalidDidLog(
                     "`versionTime` must be greater than the `versionTime` of the previous entry."
                         .to_owned(),
@@ -392,6 +383,10 @@ impl WebVerifiableHistoryDidLog {
 
             // for 2nd entry onwards specific validations
             if let Some(prev_doc) = prev_did_doc.as_ref() {
+                if matches!(params.deactivated, Some(true)) {
+                    return Err(DidResolverError::InvalidDidDocument("The DID log is already deactivated. Therefore no additional DID log entries are allowed.".to_owned()));
+                }
+
                 params.merge_from(&entry.parameters)?;
                 params.validate()?;
 
@@ -418,7 +413,7 @@ impl WebVerifiableHistoryDidLog {
                     // Check that DID Document ID stayed the same
                 } else if entry.did_doc.get_id() != prev_doc.get_id() {
                     return Err(DidResolverError::InvalidDidDocument(
-                        "ID of DID Document may only change when portable is active.".into(),
+                        "'id' of DID document may only change when portable is active.".into(),
                     ));
                 }
             }
@@ -581,6 +576,12 @@ impl WebVerifiableHistory {
         if did_webvh != did_doc_valid.get_id() {
             return Err(DidResolverError::InvalidDidDocument(
                 "id in did document doesn't match did".into(),
+            ));
+        }
+
+        if did_log_obj.did_method_parameters.is_deactivated() {
+            return Err(DidResolverError::InvalidDidDocument(
+                "Document has been deactivated.".into(),
             ));
         }
 

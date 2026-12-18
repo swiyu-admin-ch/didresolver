@@ -117,12 +117,21 @@ impl MultibaseEncoderDecoder {
         // get rid of the multibase identifier
         let to_decode = multibase.chars().skip(1).collect::<String>();
 
+        let target_len = result.len();
         // decode into the given buffer
         match base58_decode(to_decode)
             .with_alphabet(self.alphabet)
             .onto(result)
         {
-            Ok(_) => Ok(()),
+            Ok(bytes_written) => {
+                if bytes_written != target_len {
+                    Err(DidSidekicksError::DeserializationFailed(format!(
+                        "Expected '{target_len}' bytes to be written, but only '{bytes_written}' were",
+                    )))
+                } else {
+                    Ok(())
+                }
+            }
             Err(err) => Err(DidSidekicksError::DeserializationFailed(format!("{err}"))),
         }
     }
@@ -144,7 +153,7 @@ mod test {
         let multibase = MultibaseEncoderDecoder::default();
         let encoded = multibase.encode_base58btc(b"helloworld"); // == "z6sBRWyteSSzHrs"
 
-        let mut buff = vec![0; 16];
+        let mut buff = vec![0; 10];
         multibase
             .decode_base58_onto(encoded.as_str(), &mut buff)
             .unwrap();
