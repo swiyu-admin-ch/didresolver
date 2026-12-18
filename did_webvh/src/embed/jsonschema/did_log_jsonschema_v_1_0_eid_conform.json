@@ -327,15 +327,17 @@
         },
         "witness": {
           "type": [ "object", "null" ],
-          "$comment": "A JSON object declaring the set of witnesses and threshold number of witness proofs required to update the DID.",
+          "$comment": "A JSON object declaring the set of witnesses and threshold number of witness proofs required to update the DID. CAUTION (e-ID conformity): Witnesses are NOT supported, hence only an empty object is allowed.",
           "properties": {
             "threshold": {
               "type": "integer",
-              "minimum": 0,
-              "$comment": "An integer that must be attained or surpassed by the count of the witnesses for a DID log entry to be considered approved. threshold MUST be between 1 and the number of items in the witnesses array, inclusive."
+              "const": 0,
+              "$comment": "An integer that must be attained or surpassed by the count of the witnesses for a DID log entry to be considered approved. threshold MUST be between 1 and the number of items in the witnesses array, inclusive. CAUTION (e-ID conformity): Witnesses are NOT supported, hence only 0 is allowed."
             },
             "witnesses": {
               "type": "array",
+              "maxItems": 0,
+              "$comment": "CAUTION (e-ID conformity): Witnesses are NOT supported, hence only an empty array is allowed.",
               "items": {
                 "type": "object",
                 "properties": {
@@ -351,10 +353,11 @@
         },
         "watchers": {
           "type": [ "array", "null" ],
+          "maxItems": 0,
           "items": {
             "type": "string"
           },
-          "$comment": "An optional entry whose value is a JSON array containing a list of URLs ([RFC9110]) that have notified the DID Controller that they are willing to watch the DID."
+          "$comment": "An optional entry whose value is a JSON array containing a list of URLs ([RFC9110]) that have notified the DID Controller that they are willing to watch the DID. CAUTION (e-ID conformity): Watchers are NOT supported, hence only an empty array is allowed."
         },
         "portable": {
           "type": "boolean",

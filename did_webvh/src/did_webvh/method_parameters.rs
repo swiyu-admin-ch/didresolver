@@ -141,6 +141,14 @@ impl WebVerifiableHistoryDidMethodParameters {
              ));
         }
 
+        // Watchers not supported as defined by Swiss profile
+        if let Some(watchers) = self.watchers.as_ref()
+            && !watchers.is_empty()
+        {
+            return Err(DidResolverError::InvalidDidParameter(
+                "Unsupported non-empty 'watchers' DID parameter.".to_owned(),
+            ));
+        }
         // As specified by https://identity.foundation/didwebvh/v1.0/#didwebvh-did-method-parameters:
         // Defaults to [] if not set in the first log entry.
         if self.watchers.is_none() {
@@ -255,7 +263,7 @@ impl WebVerifiableHistoryDidMethodParameters {
             Some(witness) => {
                 if witness.threshold > 0 || !witness.witnesses.is_empty() {
                     return Err(DidResolverError::InvalidDidParameter(
-                        "Unsupported non-empty 'witnesses' DID parameter.".to_owned(),
+                        "Unsupported non-empty 'witness' DID parameter.".to_owned(),
                     ));
                 }
                 Some(Witness {
@@ -266,6 +274,14 @@ impl WebVerifiableHistoryDidMethodParameters {
             None => current_params.witness,
         };
 
+        // Watchers not supported as defined by Swiss profile
+        if let Some(watchers) = new_params.watchers.as_ref()
+            && !watchers.is_empty()
+        {
+            return Err(DidResolverError::InvalidDidParameter(
+                "Unsupported non-empty 'watchers' DID parameter.".to_owned(),
+            ));
+        }
         self.watchers = new_params.watchers.or(current_params.watchers);
 
         match (current_params.portable, new_params.portable) {
@@ -601,10 +617,44 @@ mod test {
         params.next_keys = None;
         params.validate_initial().unwrap(); // should not panic
 
+        // Test "watchers" DID parameter
+        params = params_for_genesis_did_doc.clone();
+        params.watchers = Some(vec!["https://example.domain".to_owned()]);
+        assert_trust_did_web_error(
+            params.validate_initial(),
+            DidResolverErrorKind::InvalidDidParameter,
+            "Unsupported non-empty 'watchers' DID parameter.",
+        );
+        params.watchers = Some(vec![]);
+        params.validate_initial().unwrap(); // should not panic
+        params.watchers = None;
+        params.validate_initial().unwrap(); // should not panic
+        assert_eq!(params.watchers, Some(vec![])); // defaults to an empty array
+
         // Test "witnesses" DID parameter
         params = params_for_genesis_did_doc;
         params.witness = Some(Witness {
             threshold: 1,
+            witnesses: vec![WitnessEntry {
+                id: "some_valid_witness".to_owned(),
+            }],
+        });
+        assert_trust_did_web_error(
+            params.validate_initial(),
+            DidResolverErrorKind::InvalidDidParameter,
+            "Unsupported non-empty 'witness' DID parameter.",
+        );
+        params.witness = Some(Witness {
+            threshold: 1,
+            witnesses: vec![],
+        });
+        assert_trust_did_web_error(
+            params.validate_initial(),
+            DidResolverErrorKind::InvalidDidParameter,
+            "Unsupported non-empty 'witness' DID parameter.",
+        );
+        params.witness = Some(Witness {
+            threshold: 0,
             witnesses: vec![WitnessEntry {
                 id: "some_valid_witness".to_owned(),
             }],
@@ -680,7 +730,16 @@ mod test {
         assert_trust_did_web_error(
             old_params.merge_from(&new_params),
             DidResolverErrorKind::InvalidDidParameter,
-            "Unsupported non-empty 'witnesses' DID parameter.",
+            "Unsupported non-empty 'witness' DID parameter.",
+        );
+        new_params.witness = Some(Witness {
+            threshold: 1,
+            witnesses: vec![],
+        });
+        assert_trust_did_web_error(
+            old_params.merge_from(&new_params),
+            DidResolverErrorKind::InvalidDidParameter,
+            "Unsupported non-empty 'witness' DID parameter.",
         );
         new_params.witness = Some(Witness {
             threshold: 0,
@@ -694,7 +753,11 @@ mod test {
         old_params = base_params.clone();
         new_params = new_base_params.clone();
         new_params.watchers = Some(vec!["https://example.domain".to_owned()]);
-        old_params.merge_from(&new_params).unwrap(); // should not panic
+        assert_trust_did_web_error(
+            old_params.merge_from(&new_params),
+            DidResolverErrorKind::InvalidDidParameter,
+            "Unsupported non-empty 'watchers' DID parameter.",
+        );
         new_params.watchers = None;
         old_params.merge_from(&new_params).unwrap(); // should not panic
         new_params.watchers = Some(vec![]);

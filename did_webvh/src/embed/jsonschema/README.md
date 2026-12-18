@@ -32,6 +32,10 @@ Beware of the following unsupported features by the [`V1_0EidConform`](did_log_j
 - [DID Witnesses](https://identity.foundation/didwebvh/v1.0/#did-witnesses) won't be supported as they are not needed from the current point of view.
 As the DIDs are published on a central base registry the DID controller and the hoster are different actors and the chance that both are compromised is minimized.
 It would add complexity to the resolving of a DID and the base registry would need to also host `did-witness.json` file.
+Hence, the `witness` DID parameter MUST be either omitted, `null` or an empty object (`{}`). DID logs featuring any witness are rejected.
+
+- [DID Watchers](https://identity.foundation/didwebvh/v1.0/#did-watchers) won't be supported either.
+Hence, the `watchers` DID parameter MUST be either omitted, `null` or an empty array (`[]`). DID logs featuring any watcher URL are rejected.
 
 - [DID Portability](https://identity.foundation/didwebvh/v1.0/#did-portability) won't be supported as it is not intended that a did can be ported from the swiss trust infrastructure
 to another infrastructure or that the did is ported to the swiss trust infrastructure.
