@@ -20,19 +20,19 @@
         },
         "id": {
           "type": "string",
-          "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45,}(:[0-9a-z%A_.-]+)+$",
+          "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45}(:[0-9a-z%A_.-]+)+$",
           "$comment": "The DID for a particular DID subject is expressed using the id property in the DID document. As specified by https://www.w3.org/TR/did-1.0/#did-subject"
         },
         "controller": {
           "anyOf": [
             {
               "type": "string",
-              "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45,}(:[0-9a-z%A_.-]+)+$"
+              "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45}(:[0-9a-z%A_.-]+)+$"
             },{
               "type": "array",
               "items": {
                 "type": "string",
-                "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45,}(:[0-9a-z%A_.-]+)+$"
+                "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45}(:[0-9a-z%A_.-]+)+$"
               }
             }
           ],
@@ -44,7 +44,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45,}(:[0-9a-z%A_.-]+)+#[0-9a-zA-Z_-]+$"
+                "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45}(:[0-9a-z%A_.-]+)+#[0-9a-zA-Z_-]+$"
               },
               { "$ref": "/schemas/verificationMethod" }
             ]
@@ -57,7 +57,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45,}(:[0-9a-z%A_.-]+)+#[0-9a-zA-Z_-]+$"
+                "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45}(:[0-9a-z%A_.-]+)+#[0-9a-zA-Z_-]+$"
               },
               { "$ref": "/schemas/verificationMethod" }
             ]
@@ -70,7 +70,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45,}(:[0-9a-z%A_.-]+)+#[0-9a-zA-Z_-]+$"
+                "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45}(:[0-9a-z%A_.-]+)+#[0-9a-zA-Z_-]+$"
               },
               { "$ref": "/schemas/verificationMethod" }
             ]
@@ -83,7 +83,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45,}(:[0-9a-z%A_.-]+)+#[0-9a-zA-Z_-]+$"
+                "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45}(:[0-9a-z%A_.-]+)+#[0-9a-zA-Z_-]+$"
               },
               { "$ref": "/schemas/verificationMethod" }
             ]
@@ -96,7 +96,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45,}(:[0-9a-z%A_.-]+)+#[0-9a-zA-Z_-]+$"
+                "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45}(:[0-9a-z%A_.-]+)+#[0-9a-zA-Z_-]+$"
               },
               { "$ref": "/schemas/verificationMethod" }
             ]
@@ -128,12 +128,12 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45,}(:[0-9a-z%A_.-]+)+#[0-9a-zA-Z_-]+$",
+          "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45}(:[0-9a-z%A_.-]+)+#[0-9a-zA-Z_-]+$",
           "$comment": "The value of the id property for a verification method MUST be a string that conforms to the [URL] syntax."
         },
         "controller": {
           "type": "string",
-          "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45,}(:[0-9a-z%A_.-]+)+$",
+          "pattern": "^did:tdw:Q[1-9a-zA-NP-Z]{45}(:[0-9a-z%A_.-]+)+$",
           "$comment": "The value of the controller property MUST be a string that conforms to the [URL] syntax. Kept for the sake of backward compatibility. CAUTION (e-ID conformity): Left for the sake of backward compatibility only i.e. to avoid ''controller' was unexpected' error."
         },
         "type": {
@@ -275,7 +275,7 @@
     "prefixItems": [
       {
         "type": "string",
-        "pattern": "^[1-9][0-9]*-Q[1-9a-zA-NP-Z]{45,}$",
+        "pattern": "^[1-9][0-9]*-Q[1-9a-zA-NP-Z]{45}$",
         "$comment": "The entry versionId is a value that combines the version number (starting at 1 and incrementing by one per DID version), a literal dash -, and the entryHash, a hash calculated across the log entry content."
       },
       {
@@ -292,7 +292,7 @@
           },
           "scid": {
             "type": "string",
-            "pattern": "^Q[1-9a-zA-NP-Z]{45,}$",
+            "pattern": "^Q[1-9a-zA-NP-Z]{45}$",
             "$comment": "The self-certifying identifier or SCID is a required parameter in the first DID log entry and is the hash of the DID’s inception event."
           },
           "updateKeys": {
@@ -315,7 +315,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^Q[1-9a-zA-NP-Z]{45,}$"
+              "pattern": "^Q[1-9a-zA-NP-Z]{45}$"
             },
             "$comment": "An array of strings that are hashes of multikey formatted public keys that MAY be added to the updateKeys list in the log entry of a future version of the DID."
           },
@@ -384,7 +384,7 @@
             },
             "challenge": {
               "type": "string",
-              "pattern": "^[1-9][0-9]*-Q[1-9a-zA-NP-Z]{45,}$"
+              "pattern": "^[1-9][0-9]*-Q[1-9a-zA-NP-Z]{45}$"
             }
           },
           "required": [
