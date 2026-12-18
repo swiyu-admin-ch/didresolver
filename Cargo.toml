@@ -20,15 +20,15 @@ uniffi = { version = "0.32.1", features = ["cli"] }
 thiserror = "2.0.18"
 rstest = "0.26.1"
 criterion = "0.8.2"
-serde = { version = "1.0.228", features = ["derive"] }
-serde_json = { version = "1.0.149", features = ["preserve_order"] }
-chrono = { version = "0.4.44", default-features = false, features = ["clock", "std", "serde"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std", "serde"] }
 rand = "0.8"
-regex = "1.12.3"
+regex = "1.13.2"
 url-escape = "0.1.2"
 url = "2.5.8"
 rust-embed = { version = "8.11.0", features = ["include-exclude"]} # binary is smaller without compression
-lazy_static = "1.5.0"
+lazy_static = "1.5.1"
 
 [workspace.lints.clippy]
 cargo = { level = "warn", priority = -1 }

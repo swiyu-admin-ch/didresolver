@@ -24,16 +24,16 @@ categories = ["cryptography"]
 uniffi.workspace = true
 serde = { workspace = true, features = ["derive", "rc"] }
 serde_json = { workspace = true, features = ["preserve_order"] }
-serde_json_canonicalizer = "0.3.1"
+serde_json_canonicalizer = "0.4.1"
 chrono.workspace = true
 ed25519-dalek = { version = "2.2.0", features = ["rand_core", "pkcs8", "pem", "std"] }
 rand.workspace = true
-sha2 = "0.11.0"
+sha2 = "0.11.3"
 hex = "0.4.3"
 bs58 = { version = "0.5.1", default-features = false, features = ["std"]}#, features = ["check", "cb58"] }
 thiserror.workspace = true
-jsonschema = {version = "0.56.0", default-features = false}
-base64 = "0.22.1"
+jsonschema = {version = "0.66.1", default-features = false}
+base64 = "0.23.1"
 
 [build-dependencies]
 uniffi = { workspace = true, features = ["build"] }
