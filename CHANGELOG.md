@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 ### Fixed
+- DID:WEBVH now rejects non-empty `watchers` and `witness` DID parameters `(#1670)`
+- DID:TDW now rejects a non-zero `witnessThreshold` DID parameter `(#1670)`
 
 ### Changed
 

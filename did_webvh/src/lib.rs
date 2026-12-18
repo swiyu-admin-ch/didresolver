@@ -384,6 +384,16 @@ mod test {
         "did:webvh:Qmey4wiY6dqiJSzJruRaEdA1ZjaL6WkP6aqSWkYTCiZvvP:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
         "the supplied JSON instance is not a valid DID log",
     )]
+    #[case( // watchers are not supported (Swiss profile): a non-empty list in the first entry must be rejected
+        include_str!("../test_data/manually_created/unhappy_path/watchers_in_initial_entry.jsonl"),
+        "did:webvh:QmYPmKXuvwHeVF8zWdcMvU3UNksUZnR5kUJbhDjEjbZYvX:example.com",
+        "has more than 0 items",
+    )]
+    #[case( // watchers are not supported (Swiss profile): a non-empty list in a later entry must be rejected
+        include_str!("../test_data/manually_created/unhappy_path/watchers_in_later_entry.jsonl"),
+        "did:webvh:QmYPmKXuvwHeVF8zWdcMvU3UNksUZnR5kUJbhDjEjbZYvX:example.com",
+        "has more than 0 items",
+    )]
     fn test_read_invalid_did_webvh(
         #[case] did_log: &str,
         #[case] did_url: &str,
