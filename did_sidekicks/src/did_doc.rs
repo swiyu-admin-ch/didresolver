@@ -134,7 +134,8 @@ impl VerificationMethod {
             )));
         }
 
-        if !self.id.starts_with(document_id) {
+        // '#' enforces that the whole DID is checked
+        if !self.id.starts_with(format!("{document_id}#").as_str()) {
             return Err(DidSidekicksError::InvalidDidDocument(
                 "'id' of verification method must be of the did log".into(),
             ));
@@ -761,7 +762,7 @@ mod test {
     )]
     use crate::jcs_sha256_hasher::JcsSha256Hasher;
 
-use super::*;
+    use super::*;
     use rstest::rstest;
     use serde_json::{Value as JsonValue, json};
     use std::assert_matches;
@@ -1083,11 +1084,13 @@ use super::*;
         };
     }
 
-    #[test]
-    fn verificationMethod_validate_withIdNotMatchingDocumentId_returnsErr() {
-        let document_id = "did:webvh:scid:attacker.com";
+    #[rstest]
+    #[case("did:webvh:scid:attacker.com#kid")]
+    #[case("did:webvh:scid:example.com.attacker.com#kid")]
+    fn verificationMethod_validate_withIdNotMatchingDocumentId_returnsErr(#[case] kid: String) {
+        let document_id = "did:webvh:scid:example.com";
         let verification_method = VerificationMethod {
-            id: "did:webvh:scid:example.com#kid".into(),
+            id: kid,
             controller: document_id.into(),
             verification_type: VerificationType::JsonWebKey2020,
             public_key_multibase: None,
