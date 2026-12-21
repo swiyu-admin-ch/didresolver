@@ -166,6 +166,15 @@ impl TrustDidWebDidMethodParameters {
             ));
         }
 
+        // Witnesses are not supported (see above), so no witness threshold may be required either
+        if let Some(witness_threshold) = self.witness_threshold
+            && witness_threshold != 0
+        {
+            return Err(DidResolverError::InvalidDidParameter(
+                "Unsupported non-zero 'witnessThreshold' DID parameter.".to_owned(),
+            ));
+        }
+
         Ok(())
     }
 
@@ -252,6 +261,14 @@ impl TrustDidWebDidMethodParameters {
 
         self.ttl = new_params.ttl.or(self.ttl);
 
+        // Witnesses are not supported (see above), so no witness threshold may be required either
+        if let Some(witness_threshold) = new_params.witness_threshold
+            && witness_threshold != 0
+        {
+            return Err(DidResolverError::InvalidDidParameter(
+                "Unsupported non-zero 'witnessThreshold' DID parameter.".to_owned(),
+            ));
+        }
         self.witness_threshold = new_params
             .witness_threshold
             .or(current_params.witness_threshold);
@@ -538,6 +555,19 @@ mod test {
         assert!(params.validate_initial().is_ok());
         params.witnesses = None;
         assert!(params.validate_initial().is_ok());
+
+        // Test "witnessThreshold" DID parameter
+        params = params_for_genesis_did_doc;
+        params.witness_threshold = Some(1);
+        assert_trust_did_web_error(
+            params.validate_initial(),
+            DidResolverErrorKind::InvalidDidParameter,
+            "Unsupported non-zero 'witnessThreshold' DID parameter.",
+        );
+        params.witness_threshold = Some(0);
+        assert!(params.validate_initial().is_ok());
+        params.witness_threshold = None;
+        assert!(params.validate_initial().is_ok());
     }
 
     #[rstest]
@@ -661,6 +691,20 @@ mod test {
         new_params.witnesses = Some(vec![]);
         assert!(old_params.merge_from(&new_params).is_ok());
         new_params.witnesses = None;
+        assert!(old_params.merge_from(&new_params).is_ok());
+
+        // Test "witnessThreshold" DID parameter
+        old_params = base_params.clone();
+        new_params = base_params;
+        new_params.witness_threshold = Some(1);
+        assert_trust_did_web_error(
+            old_params.merge_from(&new_params),
+            DidResolverErrorKind::InvalidDidParameter,
+            "Unsupported non-zero 'witnessThreshold' DID parameter.",
+        );
+        new_params.witness_threshold = Some(0);
+        assert!(old_params.merge_from(&new_params).is_ok());
+        new_params.witness_threshold = None;
         assert!(old_params.merge_from(&new_params).is_ok());
     }
 
