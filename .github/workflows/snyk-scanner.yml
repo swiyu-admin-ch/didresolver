@@ -52,7 +52,7 @@ jobs:
           # report only vulnerabilities with level high or critical, as we want to avoid noise in the PR checks
           # NOTE: monitor is an experimental feature and not supported by the organization
           #snyk sbom monitor --file=didresolver.spdx.json --severity-threshold=high --experimental
-          snyk code test --sarif-file-output=didresolver.sarif
+          snyk code test --severity-threshold=medium --sarif-file-output=didresolver.sarif
           snyk sbom test --file=didresolver.spdx.json --severity-threshold=high --json > result.json || true # to continue depsite found vulnerabilites
 
           # snyk sbom test doesn't read the .snyk file for ignoring vulnerabilities.

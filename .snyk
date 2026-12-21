@@ -1,15 +1,5 @@
 # Snyk (https://snyk.io) policy file, patches or ignores known vulnerabilities.
 version: v1.25.1
 # ignores vulnerabilities until expiry date; change duration by modifying expiry date
-ignore:
-  95c290a8-6497-4451-a34d-7883b759e731:
-    - '*':
-        reason: Post-quantum cryptography alogirthms still in evaluation
-        expires: 2027-01-30T00:00:00.000Z
-        created: 2026-12-21T08:56:00.000Z
-  8fc18ca1-85fd-4d54-bf25-3734b642dfad:
-    - '*':
-        reason: Post-quantum cryptography alogirthms still in evaluation
-        expires: 2027-01-30T00:00:00.000Z
-        created: 2026-12-21T08:56:00.000Z
+ignore: {}
 patch: {}
