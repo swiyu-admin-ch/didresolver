@@ -115,6 +115,7 @@ crate didresolver
     │   ├── fn get_scid: pub
     │   ├── fn get_url: pub
     │   ├── fn new: pub
+    │   ├── fn new_with_allowed_registries: pub
     │   ├── fn resolve: pub
     │   └── fn resolve_all: pub
     ├── enum DidMethod: pub

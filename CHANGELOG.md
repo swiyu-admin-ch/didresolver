@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Next
 
 ### Added
+- `Did::new_with_allowed_registries` constructor, which only accepts DIDs of the supplied registries and validates domain, port and path segments more strictly
 
 ### Fixed
 - DID:WEBVH now rejects non-empty `watchers` and `witness` DID parameters `(#1670)`

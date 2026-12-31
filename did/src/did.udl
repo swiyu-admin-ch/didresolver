@@ -76,6 +76,17 @@ interface Did {
     /// object features all the detailed information required to narrow down the root cause.
     [Throws=DidResolveError]
     constructor(string did);
+    /// Same as the primary constructor, but accepts only DIDs hosted on one of the supplied registries, and
+    /// validates the DID more strictly (w.r.t. https://identity.foundation/didwebvh/v1.0/#the-did-to-https-transformation),
+    /// e.g. IP addresses, invalid ports and path segments such as '..' are rejected.
+    ///
+    /// Each registry is denoted by its host name and an optional port, e.g. `example.com` or `example.com:8443`.
+    /// The match is exact: neither subdomains nor other ports are implicitly allowed.
+    /// An empty list rejects every DID.
+    ///
+    /// In case of a registry not being allowed, `DidResolveError::InvalidMethodSpecificId` is returned.
+    [Name=new_with_allowed_registries, Throws=DidResolveError]
+    constructor(string did, sequence<string> allowed_registries);
     /// Returns the HTTPS URL "transformed" (w.r.t. https://identity.foundation/didwebvh/next/#the-did-to-https-transformation)
     /// from the DID supplied via constructor.
     ///
