@@ -12,14 +12,22 @@ use did_webvh::errors::WebVerifiableHistoryIdResolutionError;
 use regex::Regex;
 use std::sync::Arc;
 use thiserror::Error;
+use url::{Host, Url};
 
 static FRAGMENT_REGEX_STR: &str = "^([-?/:@._~!$&'()*+,;=a-zA-Z0-9]|%[0-9a-fA-F]{2})*$";
+/// Every '%' must be followed by exactly two hex digits.
+static PERCENT_ENCODING_REGEX_STR: &str = "^([^%]|%[0-9a-fA-F]{2})*$";
 lazy_static! {
     static ref FRAGMENT_REGEX: Regex = #[expect(
         clippy::unwrap_used,
         reason = "string manually checked that it compiles"
     )]
     Regex::new(FRAGMENT_REGEX_STR).unwrap();
+    static ref PERCENT_ENCODING_REGEX: Regex = #[expect(
+        clippy::unwrap_used,
+        reason = "string manually checked that it compiles"
+    )]
+    Regex::new(PERCENT_ENCODING_REGEX_STR).unwrap();
 }
 
 #[derive(Error, Debug, PartialEq, Eq)]
@@ -321,6 +329,105 @@ impl Did {
     #[inline]
     pub fn new(did: String) -> Result<Self, DidResolveError> {
         Self::try_from(did)
+    }
+
+    /// Same as [`Did::new`], but accepts only DIDs hosted on one of the supplied registries, and
+    /// validates the DID more strictly, as specified by
+    /// [the DID to HTTPS transformation](https://identity.foundation/didwebvh/v1.0/#the-did-to-https-transformation):
+    /// - IP addresses (IPv4 and IPv6) are rejected
+    /// - the port (if any) must be in range 1 to 65535
+    /// - path segments must not be empty, `.` or `..`, must not contain `/`, `\` or U+0000, and
+    ///   must not start or end with whitespace (all checked after percent-decoding)
+    ///
+    /// Each registry is denoted by its host name and an optional port, e.g. `example.com` or `example.com:8443`.
+    /// The match is exact: neither subdomains nor other ports are implicitly allowed.
+    /// An empty list rejects every DID.
+    ///
+    /// In case of a registry not being allowed, [`DidResolveError::InvalidMethodSpecificId`] is returned.
+    ///
+    /// A UniFFI-compliant constructor.
+    #[inline]
+    pub fn new_with_allowed_registries(
+        did: String,
+        allowed_registries: Vec<String>,
+    ) -> Result<Self, DidResolveError> {
+        let did_obj = Self::try_from(did)?;
+        did_obj.validate_domain_and_path()?;
+        did_obj.validate_registry(&allowed_registries)?;
+        Ok(did_obj)
+    }
+
+    /// Validates the textual domain and path segments of the DID, i.e. everything after the SCID.
+    fn validate_domain_and_path(&self) -> Result<(), DidResolveError> {
+        let malformed = |reason: &str| Err(DidResolveError::MalformedDid(reason.to_owned()));
+
+        let domain_and_path = self.parts.last().map_or("", String::as_str);
+
+        // `Url::parse` silently removes tabs and newlines, which could otherwise be used to hide a '..'
+        if domain_and_path.contains(char::is_control) {
+            return malformed("control characters must be percent-encoded");
+        }
+        if !PERCENT_ENCODING_REGEX.is_match(domain_and_path) {
+            return malformed("invalid percent-encoding");
+        }
+
+        let (domain, path) = domain_and_path
+            .split_once(':')
+            .map_or((domain_and_path, None), |(domain, path)| {
+                (domain, Some(path))
+            });
+
+        // These would end the domain early, or turn a part of it into user info
+        if domain.contains(['/', '\\', '@']) {
+            return malformed("domain contains invalid characters");
+        }
+        if let Some((_, port)) = domain.split_once("%3A")
+            && (port.len() > 5 || !port.parse::<u16>().is_ok_and(|number| number > 0))
+        {
+            return malformed("port must be a number between 1 and 65535");
+        }
+
+        for segment in path.into_iter().flat_map(|segments| segments.split(':')) {
+            let decoded = url_escape::decode(segment);
+            if decoded.is_empty() || decoded == "." || decoded == ".." {
+                return malformed("path segments must not be empty, '.' or '..'");
+            }
+            if decoded.contains(['/', '\\', '\0']) {
+                return malformed("path segments must not contain '/', '\\' or U+0000");
+            }
+            if decoded.trim() != decoded {
+                return malformed("path segments must not start or end with whitespace");
+            }
+        }
+
+        Ok(())
+    }
+
+    /// Validates that the HTTPS URL points to one of the allowed registries, and not to an IP address.
+    fn validate_registry(&self, allowed_registries: &[String]) -> Result<(), DidResolveError> {
+        let url = Url::parse(&self.https_url)
+            .map_err(|err| DidResolveError::MalformedDid(format!("not a valid URL: {err}")))?;
+
+        // `Url::parse` also recognizes unusual notations of IP addresses, e.g. '0x7f.1' or '2130706433'
+        if !matches!(url.host(), Some(Host::Domain(_))) {
+            return Err(DidResolveError::MalformedDid(
+                "IP addresses are not allowed".to_owned(),
+            ));
+        }
+
+        // Comparing whole URLs ensures that an entry featuring anything but host and port never matches
+        let registry_url = format!("{}/", url.origin().ascii_serialization());
+        let is_allowed = allowed_registries.iter().any(|registry| {
+            Url::parse(&format!("https://{registry}"))
+                .is_ok_and(|allowed_url| allowed_url.as_str() == registry_url)
+        });
+        if !is_allowed {
+            return Err(DidResolveError::InvalidMethodSpecificId(format!(
+                "registry is not allowed: {registry_url}"
+            )));
+        }
+
+        Ok(())
     }
 
     /// The essential method of [`Did`] implementing *Read (Resolve)* DID method operation for:
@@ -830,5 +937,151 @@ mod tests {
 
         let did = res.unwrap();
         assert!(kid.contains(&did.to_string()));
+    }
+
+    #[rstest]
+    #[case(
+        "example.com",
+        "example.com",
+        "https://example.com/.well-known/did.jsonl"
+    )]
+    #[case("example.com:a:b", "example.com", "https://example.com/a/b/did.jsonl")]
+    #[case(
+        "example.com:a#key-1",
+        "example.com",
+        "https://example.com/a/did.jsonl"
+    )] // kid
+    #[case(
+        "example.com:.hidden",
+        "example.com",
+        "https://example.com/.hidden/did.jsonl"
+    )]
+    #[case(
+        "example.com:a%20b",
+        "example.com",
+        "https://example.com/a%20b/did.jsonl"
+    )]
+    #[case(
+        "example.com",
+        "EXAMPLE.com",
+        "https://example.com/.well-known/did.jsonl"
+    )]
+    #[case(
+        "example.com%3A443:a",
+        "example.com",
+        "https://example.com/a/did.jsonl"
+    )] // default port
+    #[case(
+        "example.com%3A1:a",
+        "example.com:1",
+        "https://example.com:1/a/did.jsonl"
+    )]
+    #[case(
+        "example.com%3A65535:a",
+        "example.com:65535",
+        "https://example.com:65535/a/did.jsonl"
+    )]
+    fn test_new_with_allowed_registries_ok(
+        #[values("tdw", "webvh")] method: &str,
+        #[case] domain_and_path: &str,
+        #[case] registry: &str,
+        #[case] expected_url: &str,
+    ) {
+        let did = Did::new_with_allowed_registries(
+            format!("did:{method}:QMySCID:{domain_and_path}"),
+            vec!["other.example.org".to_owned(), registry.to_owned()],
+        )
+        .unwrap();
+        assert_eq!(did.get_https_url(), expected_url);
+    }
+
+    #[rstest]
+    #[case("evil.com", vec!["example.com"])]
+    #[case("kubernetes.default.svc", vec!["example.com"])] // internal host (EIDOMNI-1256)
+    #[case("localhost", vec!["example.com"])]
+    #[case("sub.example.com", vec!["example.com"])] // subdomain
+    #[case("example.com.evil.com", vec!["example.com"])]
+    #[case("example.com%3A8443", vec!["example.com"])] // other port
+    #[case("example.com", vec!["example.com:8443"])]
+    #[case("example.com", vec!["example.com/path"])] // not a registry
+    #[case("example.com", vec!["https://example.com"])] // not a registry
+    #[case("example.com", vec![""])]
+    #[case("example.com", vec![])]
+    fn test_new_with_allowed_registries_not_allowed(
+        #[values("tdw", "webvh")] method: &str,
+        #[case] domain_and_path: &str,
+        #[case] registries: Vec<&str>,
+    ) {
+        let res = Did::new_with_allowed_registries(
+            format!("did:{method}:QMySCID:{domain_and_path}"),
+            registries.into_iter().map(str::to_owned).collect(),
+        );
+        assert_eq!(
+            res.unwrap_err().kind(),
+            DidResolveErrorKind::InvalidMethodSpecificId
+        );
+    }
+
+    #[rstest]
+    // IP addresses
+    #[case("169.254.169.254#key-01")] // cloud metadata service (EIDOMNI-1256)
+    #[case("127.0.0.1")]
+    #[case("127.0.0.1%3A8000:a")]
+    #[case("0x7f.1")]
+    #[case("2130706433")]
+    #[case("[::1]")]
+    #[case("[%3A%3A1]")]
+    // ports
+    #[case("example.com%3A")]
+    #[case("example.com%3A0")]
+    #[case("example.com%3A65536")]
+    #[case("example.com%3A000443")]
+    #[case("example.com%3A-1")]
+    #[case("example.com%3A+443")]
+    #[case("example.com%3Aabc")]
+    #[case("example.com%3A443%3A443")]
+    // domain
+    #[case("user@example.com")]
+    #[case("example.com/a")]
+    #[case("example.com\\a")]
+    #[case("example.com%2Fa")]
+    // path segments
+    #[case("example.com:")]
+    #[case("example.com:a::b")]
+    #[case("example.com:a:")]
+    #[case("example.com:.:a")]
+    #[case("example.com:..:a")]
+    #[case("example.com:%2e%2E:a")]
+    #[case("example.com:.\t.:a")] // tab is removed by `Url::parse`
+    #[case("example.com:a/b")]
+    #[case("example.com:a%2Fb")]
+    #[case("example.com:a\\b")]
+    #[case("example.com:a%5Cb")]
+    #[case("example.com:a\0b")]
+    #[case("example.com:a%00b")]
+    #[case("example.com: a")]
+    #[case("example.com:a%20")]
+    #[case("example.com:%09a")]
+    #[case("example.com:a%C2%A0")] // no-break space
+    #[case("example.com:a%")]
+    #[case("example.com:a%2")]
+    #[case("example.com:a%zz")]
+    fn test_new_with_allowed_registries_malformed(
+        #[values("tdw", "webvh")] method: &str,
+        #[case] domain_and_path: &str,
+    ) {
+        // IP addresses must be rejected even if explicitly allowed
+        let registries = [
+            "example.com",
+            "169.254.169.254",
+            "127.0.0.1",
+            "127.0.0.1:8000",
+            "[::1]",
+        ];
+        let res = Did::new_with_allowed_registries(
+            format!("did:{method}:QMySCID:{domain_and_path}"),
+            registries.map(str::to_owned).to_vec(),
+        );
+        assert_eq!(res.unwrap_err().kind(), DidResolveErrorKind::MalformedDid);
     }
 }

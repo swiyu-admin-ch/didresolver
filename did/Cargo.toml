@@ -27,6 +27,8 @@ did_webvh = { path = "../did_webvh" }
 uniffi.workspace = true
 thiserror.workspace = true
 regex.workspace = true
+url.workspace = true
+url-escape.workspace = true
 lazy_static.workspace = true
 
 [build-dependencies]
